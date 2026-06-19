@@ -56,8 +56,15 @@ parts that bots cannot reliably do (CAPTCHAs, login walls).
 
 - Tkinter (bundled with Python) provides the form + results window — no extra UI install.
 - Playwright drives a single, real, visible browser window that the user can watch and
-  assist. Playwright manages its own Chromium, installed once during setup.
-- Launch via a double-clickable `.bat` file.
+  assist.
+- **Browser strategy (revised during implementation):** the launcher starts the user's
+  real Google Chrome with a remote-debugging port and a dedicated profile, and Playwright
+  *attaches* to it over CDP. A user-launched Chrome carries no automation fingerprints, so
+  anti-bot sites (notably MakeMyTrip, which otherwise serves a blank stub to automated
+  browsers) treat it as a genuine visitor. If no such Chrome is found, the code falls back
+  to self-launching Chrome with de-automation flags (`--disable-blink-features=
+  AutomationControlled`, dropping `--enable-automation`) plus a retry-until-rendered loop.
+- Launch via a double-clickable `.bat` file (which also starts Chrome with the debug port).
 
 Rejected alternatives:
 - **Drive everyday Chrome via Claude Code each search** — not a standalone double-click
@@ -177,10 +184,15 @@ Daily use thereafter: double-click → fill form → search → copy.
 
 ## 10. Risks & Notes
 
-- **Anti-bot measures** are the main ongoing risk. Mitigation: assisted pauses, a visible
-  real browser, and a persistent browser profile (Playwright's bundled Chromium reusing the
-  same saved profile folder) so the session looks like a normal returning user rather than a
-  fresh bot. We detect blocks rather than try to defeat them.
+- **Anti-bot measures** are the main ongoing risk. **Findings from implementation:**
+  Booking.com automates cleanly. MakeMyTrip actively blocks automated browsers, serving a
+  ~169-byte stub page (no CAPTCHA to solve). The fix that works: attach to the user's real
+  Chrome over CDP (no automation fingerprints), plus a retry-until-rendered loop for the
+  occasional IP-throttled stub. MakeMyTrip results are read from the page's embedded JSON-LD
+  (`ItemList` of hotels with name, area, exact Haram distance, per-night price, link), which
+  is far more reliable than scraping its hashed-class DOM; guest rating/reviews/free-cancel
+  are enriched from the DOM by hotel name. Booking exposes distance as "from centre", which
+  for Makkah/Madinah equals the mosque precinct (verified against known hotel distances).
 - **Site layout drift** will periodically break a module. Mitigation: site-specific error
   messages + snapshot tests make it quick to identify and update the affected module.
 - **Currency consistency:** Makkah/Madinah hotels may be priced in SAR or INR depending on

@@ -33,5 +33,9 @@ def test_parse_results_extracts_hotels_from_fixture():
     assert len(hotels) >= 5
     assert hotels[0].name
     assert hotels[0].source_site == "Booking.com"
+    assert all(h.link and h.link.startswith("http") for h in hotels)
     assert any(h.distance_from_mosque_m is not None for h in hotels)
     assert any(h.price_per_night is not None for h in hotels)
+    assert any(h.rating is not None for h in hotels)
+    assert any(h.reviews_count is not None for h in hotels)
+    assert any(h.area for h in hotels)

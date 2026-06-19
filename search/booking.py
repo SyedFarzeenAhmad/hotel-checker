@@ -19,7 +19,7 @@ PRICE_SELECTOR = "[data-testid='price-and-discounted-price']"
 RATING_SELECTOR = "[data-testid='review-score']"
 REVIEWS_SELECTOR = "[data-testid='review-score']"
 DISTANCE_SELECTOR = "[data-testid='distance']"
-AREA_SELECTOR = "[data-testid='address']"
+AREA_SELECTOR = "[data-testid='address-link']"
 LINK_SELECTOR = "a[data-testid='title-link']"
 
 

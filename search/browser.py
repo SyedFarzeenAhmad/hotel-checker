@@ -23,12 +23,19 @@ class BrowserSession:
     def __enter__(self) -> "BrowserSession":
         self._pw = sync_playwright().start()
         PROFILE_DIR.mkdir(exist_ok=True)
-        self._context = self._pw.chromium.launch_persistent_context(
+        opts = dict(
             user_data_dir=str(PROFILE_DIR),
             headless=False,
             viewport={"width": 1366, "height": 900},
             locale="en-IN",
         )
+        # Prefer the real installed Chrome: some sites (e.g. MakeMyTrip) serve a
+        # blank anti-bot stub to Playwright's bundled Chromium but render fully
+        # in real Chrome. Fall back to bundled Chromium if Chrome isn't present.
+        try:
+            self._context = self._pw.chromium.launch_persistent_context(channel="chrome", **opts)
+        except Exception:
+            self._context = self._pw.chromium.launch_persistent_context(**opts)
         self.page = self._context.pages[0] if self._context.pages else self._context.new_page()
         return self
 

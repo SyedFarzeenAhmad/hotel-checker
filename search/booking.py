@@ -46,7 +46,10 @@ def _link(card) -> str | None:
     if not el or not el.get("href"):
         return None
     href = el["href"]
-    return href if href.startswith("http") else "https://www.booking.com" + href
+    if not href.startswith("http"):
+        href = "https://www.booking.com" + href
+    # Strip the long tracking query string for a clean, shareable link.
+    return href.split("?")[0]
 
 
 def _free_cancellation(card) -> bool | None:

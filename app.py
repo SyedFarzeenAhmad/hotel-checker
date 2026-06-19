@@ -126,7 +126,7 @@ class App:
                     try:
                         if session.is_blocked():
                             self._wait_for_user(site_name)
-                        all_results += site_search(request, session.page)
+                        all_results += site_search(request, session)
                     except Exception:
                         log.exception("Search failed on %s", site_name)
                         errors.append(site_name)

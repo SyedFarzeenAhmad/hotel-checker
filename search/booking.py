@@ -84,11 +84,13 @@ def parse_results(html: str) -> list[HotelResult]:
     return hotels
 
 
-def search(request: SearchRequest, page) -> list[HotelResult]:
-    """Live path: navigate to the results page and parse per-night prices."""
-    page.goto(build_search_url(request), wait_until="domcontentloaded", timeout=60000)
-    page.wait_for_selector(CARD_SELECTOR, timeout=30000)
-    results = parse_results(page.content())
+def search(request: SearchRequest, session) -> list[HotelResult]:
+    """Live path: navigate to the results page and parse per-night prices.
+
+    `session` is a BrowserSession (provides goto_rendered + page).
+    """
+    session.goto_rendered(build_search_url(request), CARD_SELECTOR, retries=3)
+    results = parse_results(session.page.content())
     nights = request.nights
     if nights > 0:
         for h in results:

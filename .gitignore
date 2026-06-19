@@ -2,4 +2,5 @@
 __pycache__/
 *.pyc
 browser_profile/
+chrome_profile/
 hotel_checker.log
